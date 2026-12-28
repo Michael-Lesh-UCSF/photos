@@ -136,7 +136,12 @@ body {
 #where { font-size: 15px; min-width: 96px; }
 #bar a#more { font: 500 15px/26px var(--ui); height: 26px; padding: 0 12px; margin-left: 22px; background: #1d2b3a; border-color: #1d2b3a; color: #fff; }
 #bar a#more:hover { background: #33506e; border-color: #33506e; }
-#zoom { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+#zoom { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+#zoom button { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font: 22px/44px var(--ui); padding: 0; cursor: pointer; opacity: .8; }
+#zoom button:hover { opacity: 1; }
+#zoom .zx { top: 12px; right: 12px; font-size: 28px; }
+#zoom .zp { left: 12px; top: 50%; margin-top: -22px; }
+#zoom .zn { right: 12px; top: 50%; margin-top: -22px; }
 #zoom img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #zoom span { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font: 12px var(--ui); color: #ddd; background: rgba(0,0,0,.6); padding: 4px 12px; border-radius: 999px; letter-spacing: .04em; pointer-events: none; white-space: nowrap; }
 #bar .hint { font-size: 12px; color: var(--muted); white-space: nowrap; flex: none; margin-left: 10px; }
@@ -329,9 +334,25 @@ body {
     stop();
     zoom = document.createElement('div'); zoom.id = 'zoom';
     zoom.appendChild(document.createElement('img'));
-    var tip = document.createElement('span'); tip.textContent = 'Click or Esc to close  ·  ← → for the next photo'; zoom.appendChild(tip);
+    var tip = document.createElement('span'); tip.textContent = 'Tap or click for the next photo  ·  × or Esc to close'; zoom.appendChild(tip);
     document.body.appendChild(zoom); zoomShow(page, src);
-    zoom.addEventListener('click', zoomClose);
+    var mk = function (cls, txt, label, fn) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.setAttribute('aria-label', label);
+      b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); zoom.appendChild(b);
+    };
+    mk('zx', '\u00d7', 'Close', zoomClose);
+    mk('zp', '\u2190', 'Previous photo', function () { zoomStep(-1); });
+    mk('zn', '\u2192', 'Next photo', function () { zoomStep(1); });
+    // A tap or click on the photo goes to the next photo; on the left third it goes back. Only the X (or Esc) closes.
+    zoom.addEventListener('click', function (e) { zoomStep(e.clientX < window.innerWidth / 3 ? -1 : 1); });
+    zoom.addEventListener('dblclick', function (e) { e.stopPropagation(); e.preventDefault(); });
+    var tx = null;
+    zoom.addEventListener('touchstart', function (e) { tx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    zoom.addEventListener('touchend', function (e) {
+      if (tx === null) return;
+      var dx = e.changedTouches[0].clientX - tx; tx = null;
+      if (Math.abs(dx) > 50) { e.preventDefault(); zoomStep(dx < 0 ? 1 : -1); }   // a swipe; preventDefault stops the click that follows
+    });
     zoomFs = !(document.fullscreenElement || document.webkitFullscreenElement);
     if (zoomFs) { var r = zoom.requestFullscreen || zoom.webkitRequestFullscreen; if (r) { var p = r.call(zoom); if (p && p.catch) p.catch(function () {}); } }
   }
