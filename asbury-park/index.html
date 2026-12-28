@@ -121,6 +121,22 @@ body {
 #scrub { flex: 1 1 120px; max-width: 300px; min-width: 0; height: 12px; accent-color: var(--accent); }
 #where { font-size: 11px; color: var(--muted); min-width: 76px; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 
+
+/* Site: larger control row, and "More books" as its own button */
+#bar { gap: 8px; opacity: 1; padding: 3px 0 4px; flex-wrap: nowrap; overflow: hidden; }
+.ttl { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+#bar button, #where { flex: none; }
+#scrub { flex: 1 1 60px; }
+#bar > :not(#more) { opacity: .65; transition: opacity .25s; }
+#bar:hover > :not(#more), #bar:focus-within > :not(#more) { opacity: 1; }
+#bar > button:disabled, #bar:hover > button:disabled { opacity: .35; }
+.ttl { font-size: 15px; margin-right: 9px; }
+#bar button { font-size: 15px; height: 26px; min-width: 26px; padding: 0 9px; }
+#scrub { height: 15px; max-width: 340px; }
+#where { font-size: 15px; min-width: 96px; }
+#bar a#more { font: 500 15px/26px var(--ui); height: 26px; padding: 0 12px; margin-left: 22px; background: #1d2b3a; border-color: #1d2b3a; color: #fff; }
+#bar a#more:hover { background: #33506e; border-color: #33506e; }
+@media (prefers-color-scheme: dark) { #bar a#more { background: #e9eef0; border-color: #e9eef0; color: #141a1e; } #bar a#more:hover { background: #fff; border-color: #fff; } }
 </style>
 
 
