@@ -45,10 +45,10 @@ body {
   background: radial-gradient(120% 90% at 50% 40%, var(--bg) 0%, var(--bg-2) 100%) var(--bg);
   color: var(--fg);
   font-family: var(--ui);
-  display: flex; flex-direction: column; gap: 2px;
-  padding-block: 8px 4px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 0;
+  padding-block: 2px 1px;
+  padding-left: max(2px, env(safe-area-inset-left, 0px));
+  padding-right: max(2px, env(safe-area-inset-right, 0px));
   box-sizing: border-box;
   overflow: hidden;
   -webkit-user-select: none; user-select: none;
@@ -104,13 +104,13 @@ body {
 .face.b::after { background: linear-gradient(270deg, rgba(0,0,0,.05), rgba(0,0,0,.5)); }
 
 /* Controls */
-#bar { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; opacity: .3; transition: opacity .25s; }
+#bar { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; overflow: hidden; opacity: .3; transition: opacity .25s; }
 #bar:hover, #bar:focus-within { opacity: 1; }
 @media (hover: none) { #bar { opacity: .6; } }
-.ttl { font-family: var(--display); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 6px; white-space: nowrap; }
+.ttl { font-family: var(--display); font-size: 9px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 6px; white-space: nowrap; }
 #bar button {
-  font: 500 11px/1 var(--ui); color: var(--fg); background: var(--ctl);
-  border: 1px solid var(--ctl-line); border-radius: 999px; height: 22px; min-width: 22px; padding: 0 8px; cursor: pointer;
+  font: 500 9px/1 var(--ui); color: var(--fg); background: var(--ctl);
+  border: 1px solid var(--ctl-line); border-radius: 999px; height: 15px; min-width: 15px; padding: 0 6px; flex: none; cursor: pointer;
 }
 #bar a#more { font: 500 9px/15px var(--ui); color: var(--fg); background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 999px; height: 15px; padding: 0 6px; flex: none; text-decoration: none; box-sizing: border-box; display: inline-flex; align-items: center; }
 #bar a#more:hover { border-color: var(--muted); }
@@ -118,8 +118,8 @@ body {
 #bar button:disabled { opacity: .35; cursor: default; }
 #bar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 #bar button:focus-visible, #scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#scrub { flex: 1 1 120px; max-width: 300px; min-width: 0; height: 12px; accent-color: var(--accent); }
-#where { font-size: 11px; color: var(--muted); min-width: 76px; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+#scrub { flex: 1 1 60px; max-width: 220px; min-width: 0; height: 9px; accent-color: var(--accent); }
+#where { font-size: 9px; color: var(--muted); min-width: 58px; flex: none; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 
 
 /* Site: larger control row, and "More books" as its own button */
@@ -167,7 +167,7 @@ body {
 
 <script>
 (function () {
-  var PAGES = 52, RATIO = 693 / 594, PAD = 2;
+  var PAGES = 50, RATIO = 693 / 594, PAD = 2;
   // Each leaf is one sheet of paper with a front face and a back face.
   var faces = ['img/front.jpg', null];
   for (var p = 1; p <= PAGES; p++) faces.push('img/p' + ('000' + p).slice(-PAD) + '.jpg');
@@ -282,7 +282,8 @@ body {
   }
 
   function fit() {
-    var w = Math.min(stage.clientWidth / 2, stage.clientHeight * RATIO) * 0.985;
+    /* Room is kept only for the page-edge stacks at the sides and the cover overhang (5px top and bottom). */
+    var w = Math.min((stage.clientWidth - 2 * Math.ceil(N * 0.3) - 2) / 2, (stage.clientHeight - 12) * RATIO);
     book.style.setProperty('--w', Math.floor(w) + 'px');
     book.style.setProperty('--h', Math.floor(w / RATIO) + 'px');
   }
