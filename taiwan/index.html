@@ -137,8 +137,7 @@ body {
 #bar a#more { font: 500 15px/26px var(--ui); height: 26px; padding: 0 12px; margin-left: 22px; background: #1d2b3a; border-color: #1d2b3a; color: #fff; }
 #bar a#more:hover { background: #33506e; border-color: #33506e; }
 #zoom { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
-#zoom.two img { max-width: 50%; }
-#zoom img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+#zoom img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #zoom span { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font: 12px var(--ui); color: #ddd; background: rgba(0,0,0,.6); padding: 4px 12px; border-radius: 999px; letter-spacing: .04em; pointer-events: none; white-space: nowrap; }
 #bar .hint { font-size: 12px; color: var(--muted); white-space: nowrap; flex: none; margin-left: 10px; }
 @media (max-width: 1000px) { #bar .hint { display: none; } }
@@ -162,7 +161,7 @@ body {
   <button id="play" type="button" aria-pressed="false">Play</button>
   <button id="home" type="button">Cover</button>
   <button id="full" type="button">Full screen</button>
-  <span class="hint">Double-click a page to enlarge</span>
+  <span class="hint">Double-click a photo to enlarge</span>
   <a id="more" href="../">More books</a>
 </div>
 
@@ -298,50 +297,65 @@ body {
     go(n + 1);
   }
 
-  // A click turns the page after a short wait, so that a double-click can open the page full screen instead.
-  var SPREADS = [];   // left page numbers of the photos that cross the gutter (written by site_spreads.py)
-  var clickT = null, zoom = null, zi = -1, zoomFs = false;
-  function spreadLeft(i) {   // the left face of a two-page photo that face i belongs to, or -1
-    if (i % 2 && SPREADS.indexOf(i - 1) >= 0) return i;
-    if (!(i % 2) && SPREADS.indexOf(i - 2) >= 0) return i - 1;
-    return -1;
-  }
+  // A click turns the page after a short wait, so that a double-click can open the photo full screen instead.
+  var PHOTOS = {"1":[["photo/p01_1.jpg",0.05,0.6963,0.32,0.9494]],"2":[["photo/p02_1.jpg",0.295,0.058,0.6215,0.3641],["photo/p02_2.jpg",0.6385,0.058,0.965,0.3641],["photo/p02_3.jpg",0.295,0.3853,0.6215,0.9295],["photo/p02_4.jpg",0.6385,0.3853,0.965,0.9295]],"3":[["photo/p03_1.jpg",0.035,0.1437,0.4301,0.4339],["photo/p03_2.jpg",0.4471,0.1437,0.705,0.4339],["photo/p03_3.jpg",0.035,0.4551,0.4548,0.8438],["photo/p03_4.jpg",0.4718,0.4551,0.705,0.8438]],"4":[["photo/p04_1.jpg",0.0626,0.0434,0.4449,0.4019],["photo/p04_2.jpg",0.4619,0.0434,0.9374,0.4019],["photo/p04_3.jpg",0.0626,0.4231,0.3714,0.9378],["photo/p04_4.jpg",0.3884,0.4231,0.9374,0.9378]],"5":[["photo/p05_1.jpg",0.2486,0.0391,0.7514,0.6499],["photo/p05_2.jpg",0.2486,0.6711,0.7514,0.9422]],"6":[["photo/p06_1.jpg",0.295,0.2249,0.5844,0.4906],["photo/p06_2.jpg",0.6014,0.2249,0.965,0.4906],["photo/p06_3.jpg",0.295,0.5118,0.5636,0.7626],["photo/p06_4.jpg",0.5806,0.5118,0.965,0.7626]],"7":[["photo/p07_1.jpg",0.05,0.0441,0.371,0.5556],["photo/p07_2.jpg",0.388,0.0441,0.95,0.5556],["photo/p07_3.jpg",0.05,0.5769,0.4831,0.9372],["photo/p07_4.jpg",0.5001,0.5769,0.95,0.9372]],"8":[["photo/p08_1.jpg",0.085,0.0429,0.6273,0.4941],["photo/p08_2.jpg",0.6443,0.0429,0.915,0.4941],["photo/p08_3.jpg",0.085,0.5153,0.5271,0.9383],["photo/p08_4.jpg",0.5441,0.5153,0.915,0.9383]],"9":[["photo/p09_1.jpg",0.05,0.1127,0.4915,0.48],["photo/p09_2.jpg",0.5085,0.1127,0.95,0.48],["photo/p09_3.jpg",0.05,0.5012,0.4915,0.8686],["photo/p09_4.jpg",0.5085,0.5012,0.95,0.8686]],"10":[["photo/p10_1.jpg",0.295,0.179,0.5919,0.4933],["photo/p10_2.jpg",0.6089,0.179,0.965,0.4933],["photo/p10_3.jpg",0.295,0.5146,0.5948,0.8085],["photo/p10_4.jpg",0.6118,0.5146,0.965,0.8085]],"11":[["photo/p11_1.jpg",0.05,0.0811,0.95,0.9002]],"12":[["photo/p12_1.jpg",0.3512,0.042,0.9088,0.5647],["photo/p12_2.jpg",0.3498,0.586,0.5714,0.9455],["photo/p12_3.jpg",0.5884,0.586,0.9102,0.9455]],"13":[["photo/p13_1.jpg",0.035,0.1761,0.3581,0.4841],["photo/p13_2.jpg",0.3751,0.1761,0.705,0.4841],["photo/p13_3.jpg",0.035,0.5053,0.3615,0.8114],["photo/p13_4.jpg",0.3785,0.5053,0.705,0.8114]],"14":[["photo/p14_1.jpg",0.1416,0.0415,0.4915,0.3696],["photo/p14_2.jpg",0.5085,0.0415,0.8584,0.3696],["photo/p14_3.jpg",0.1434,0.3908,0.8566,0.9397]],"15":[["photo/p15_1.jpg",0.035,0.177,0.3615,0.4831],["photo/p15_2.jpg",0.3785,0.177,0.705,0.4831],["photo/p15_3.jpg",0.035,0.5044,0.3615,0.8105],["photo/p15_4.jpg",0.3785,0.5044,0.705,0.8105]],"16":[["photo/p16_1.jpg",0.05,0.0661,0.4915,0.48],["photo/p16_2.jpg",0.5085,0.0661,0.95,0.48],["photo/p16_3.jpg",0.05,0.5012,0.4915,0.9152],["photo/p16_4.jpg",0.5085,0.5012,0.95,0.9152]],"17":[["photo/p17_1.jpg",0.035,0.0444,0.3358,0.5458],["photo/p17_2.jpg",0.3528,0.0444,0.705,0.5458],["photo/p17_3.jpg",0.035,0.567,0.2869,0.9431],["photo/p17_4.jpg",0.3039,0.567,0.705,0.9431]],"18":[["photo/p18_1.jpg",0.295,0.0904,0.7145,0.482],["photo/p18_2.jpg",0.7315,0.0904,0.965,0.482],["photo/p18_3.jpg",0.295,0.5032,0.5313,0.8971],["photo/p18_4.jpg",0.5483,0.5032,0.965,0.8971]],"19":[["photo/p19_1.jpg",0.035,0.1764,0.374,0.4585],["photo/p19_2.jpg",0.391,0.1764,0.705,0.4585],["photo/p19_3.jpg",0.035,0.4797,0.4287,0.8111],["photo/p19_4.jpg",0.4457,0.4797,0.705,0.8111]],"20":[["photo/p20_1.jpg",0.1491,0.0414,0.4776,0.3378],["photo/p20_2.jpg",0.4946,0.0414,0.8509,0.3378],["photo/p20_3.jpg",0.151,0.3591,0.849,0.9399]],"21":[["photo/p21_1.jpg",0.035,0.0686,0.705,0.626],["photo/p21_2.jpg",0.035,0.6473,0.3615,0.9189],["photo/p21_3.jpg",0.3785,0.6473,0.705,0.9189]],"22":[["photo/p22_1.jpg",0.05,0.1227,0.4915,0.8585],["photo/p22_2.jpg",0.5085,0.1227,0.95,0.8585]],"23":[["photo/p23_1.jpg",0.035,0.1207,0.2524,0.4831],["photo/p23_2.jpg",0.2694,0.1207,0.705,0.4831],["photo/p23_3.jpg",0.035,0.5044,0.2524,0.8668],["photo/p23_4.jpg",0.2694,0.5044,0.705,0.8668]],"24":[["photo/p24_1.jpg",0.3196,0.043,0.9404,0.6031],["photo/p24_2.jpg",0.319,0.6244,0.5767,0.9445],["photo/p24_3.jpg",0.5937,0.6244,0.941,0.9445]],"25":[["photo/p25_1.jpg",0.2452,0.0391,0.7548,0.4631],["photo/p25_2.jpg",0.2452,0.4843,0.7548,0.9421]],"26":[["photo/p26_1.jpg",0.339,0.0423,0.5419,0.3804],["photo/p26_2.jpg",0.5589,0.0423,0.921,0.3804],["photo/p26_3.jpg",0.3401,0.4017,0.9199,0.9452]],"27":[["photo/p27_1.jpg",0.1065,0.0415,0.6335,0.408],["photo/p27_2.jpg",0.1065,0.4292,0.6335,0.946]],"28":[["photo/p28_1.jpg",0.295,0.1921,0.6275,0.5025],["photo/p28_2.jpg",0.6445,0.1921,0.965,0.5025],["photo/p28_3.jpg",0.295,0.5238,0.6215,0.7954],["photo/p28_4.jpg",0.6385,0.5238,0.965,0.7954]],"29":[["photo/p29_1.jpg",0.05,0.1227,0.4915,0.8585],["photo/p29_2.jpg",0.5085,0.1227,0.95,0.8585]],"30":[["photo/p30_1.jpg",0.1068,0.0424,0.4979,0.3571],["photo/p30_2.jpg",0.5149,0.0424,0.8932,0.3571],["photo/p30_3.jpg",0.1079,0.3783,0.8921,0.9389]],"31":[["photo/p31_1.jpg",0.035,0.1396,0.4535,0.5304],["photo/p31_2.jpg",0.4705,0.1396,0.705,0.5304],["photo/p31_3.jpg",0.035,0.5516,0.372,0.8479],["photo/p31_4.jpg",0.389,0.5516,0.705,0.8479]],"32":[["photo/p32_1.jpg",0.295,0.2043,0.464,0.486],["photo/p32_2.jpg",0.481,0.2043,0.779,0.486],["photo/p32_3.jpg",0.796,0.2043,0.965,0.486],["photo/p32_4.jpg",0.295,0.5072,0.6536,0.7832],["photo/p32_5.jpg",0.6706,0.5072,0.965,0.7832]],"33":[["photo/p33_1.jpg",0.035,0.0602,0.4066,0.5292],["photo/p33_2.jpg",0.4236,0.0602,0.705,0.5292],["photo/p33_3.jpg",0.035,0.5504,0.2611,0.9273],["photo/p33_4.jpg",0.2781,0.5504,0.4477,0.9273],["photo/p33_5.jpg",0.4647,0.5504,0.705,0.9273]],"34":[["photo/p34_1.jpg",0.295,0.0911,0.4729,0.4865],["photo/p34_2.jpg",0.4899,0.0911,0.965,0.4865],["photo/p34_3.jpg",0.295,0.5077,0.7148,0.8964],["photo/p34_4.jpg",0.7318,0.5077,0.965,0.8964]],"35":[["photo/p35_1.jpg",0.035,0.2252,0.3068,0.4694],["photo/p35_2.jpg",0.3238,0.2252,0.705,0.4694],["photo/p35_3.jpg",0.035,0.4906,0.3615,0.7623],["photo/p35_4.jpg",0.3785,0.4906,0.705,0.7623]],"36":[["photo/p36_1.jpg",0.2502,0.039,0.7498,0.5054],["photo/p36_2.jpg",0.2502,0.5266,0.7498,0.9422]],"37":[["photo/p37_1.jpg",0.035,0.071,0.3662,0.6074],["photo/p37_2.jpg",0.3832,0.071,0.705,0.6074],["photo/p37_3.jpg",0.035,0.6286,0.381,0.9165],["photo/p37_4.jpg",0.398,0.6286,0.705,0.9165]],"38":[["photo/p38_1.jpg",0.05,0.1265,0.4961,0.8547],["photo/p38_2.jpg",0.5131,0.1265,0.95,0.8547]],"39":[["photo/p39_1.jpg",0.1808,0.0407,0.8192,0.5718],["photo/p39_2.jpg",0.1784,0.593,0.3869,0.9406],["photo/p39_3.jpg",0.4039,0.593,0.8216,0.9406]],"40":[["photo/p40_1.jpg",0.2513,0.0389,0.5128,0.418],["photo/p40_2.jpg",0.5298,0.0389,0.7487,0.418],["photo/p40_3.jpg",0.2551,0.4392,0.7449,0.9423]],"41":[["photo/p41_1.jpg",0.05,0.2996,0.2792,0.6817],["photo/p41_2.jpg",0.2962,0.2996,0.7038,0.6817],["photo/p41_3.jpg",0.7208,0.2996,0.95,0.6817]],"42":[["photo/p42_1.jpg",0.3035,0.0435,0.5426,0.4419],["photo/p42_2.jpg",0.5596,0.0435,0.9565,0.4419],["photo/p42_3.jpg",0.3035,0.4632,0.651,0.944],["photo/p42_4.jpg",0.668,0.4632,0.9565,0.944]],"43":[["photo/p43_1.jpg",0.1248,0.0419,0.5942,0.482],["photo/p43_2.jpg",0.6112,0.0419,0.8752,0.482],["photo/p43_3.jpg",0.1248,0.5032,0.59,0.9393],["photo/p43_4.jpg",0.607,0.5032,0.8752,0.9393]],"44":[["photo/p44_1.jpg",0.3646,0.0415,0.8954,0.4831],["photo/p44_2.jpg",0.3646,0.5044,0.8954,0.946]],"45":[["photo/p45_1.jpg",0.1529,0.0413,0.8471,0.619],["photo/p45_2.jpg",0.1509,0.6402,0.4719,0.9399],["photo/p45_3.jpg",0.4889,0.6402,0.8491,0.9399]],"46":[["photo/p46_1.jpg",0.05,0.0897,0.4915,0.4571],["photo/p46_2.jpg",0.5085,0.0897,0.95,0.4571],["photo/p46_3.jpg",0.05,0.4783,0.4522,0.8915],["photo/p46_4.jpg",0.4692,0.4783,0.95,0.8915]],"47":[["photo/p47_1.jpg",0.1963,0.0402,0.5348,0.4191],["photo/p47_2.jpg",0.5518,0.0402,0.8037,0.4191],["photo/p47_3.jpg",0.1991,0.4403,0.8009,0.941]],"48":[["photo/p48_1.jpg",0.1919,0.0403,0.4773,0.3614],["photo/p48_2.jpg",0.4943,0.0403,0.8081,0.3614],["photo/p48_3.jpg",0.1946,0.3827,0.8054,0.9409]],"49":[["photo/p49_1.jpg",0.0533,0.0432,0.6867,0.5702],["photo/p49_2.jpg",0.0528,0.5914,0.2937,0.9443],["photo/p49_3.jpg",0.3107,0.5914,0.6872,0.9443]],"50":[["photo/p50_1.jpg",0.2272,0.0395,0.4915,0.48],["photo/p50_2.jpg",0.5085,0.0395,0.7728,0.48],["photo/p50_3.jpg",0.2272,0.5012,0.4915,0.9418],["photo/p50_4.jpg",0.5085,0.5012,0.7728,0.9418]],"51":[["photo/p51_1.jpg",0.05,0.1227,0.4915,0.8585],["photo/p51_2.jpg",0.5085,0.1227,0.95,0.8585]],"52":[["photo/p52_1.jpg",0.295,0.1433,0.602,0.4311],["photo/p52_2.jpg",0.619,0.1433,0.965,0.4311],["photo/p52_3.jpg",0.295,0.4524,0.5301,0.8442],["photo/p52_4.jpg",0.5471,0.4524,0.965,0.8442]],"53":[["photo/p53_1.jpg",0.05,0.1227,0.4915,0.8585],["photo/p53_2.jpg",0.5085,0.1227,0.95,0.8585]],"54":[["photo/p54_1.jpg",0.295,0.058,0.6215,0.6022],["photo/p54_2.jpg",0.6385,0.058,0.965,0.6022],["photo/p54_3.jpg",0.295,0.6234,0.6215,0.9295],["photo/p54_4.jpg",0.6385,0.6234,0.965,0.9295]],"55":[["photo/p55_1.jpg",0.0974,0.0426,0.6231,0.48],["photo/p55_2.jpg",0.6401,0.0426,0.9026,0.48],["photo/p55_3.jpg",0.0974,0.5012,0.3599,0.9386],["photo/p55_4.jpg",0.3769,0.5012,0.9026,0.9386]],"56":[["photo/p56_1.jpg",0.295,0.1359,0.6041,0.422],["photo/p56_2.jpg",0.6211,0.1359,0.965,0.422],["photo/p56_3.jpg",0.295,0.4433,0.5124,0.8516],["photo/p56_4.jpg",0.5294,0.4433,0.965,0.8516]],"57":[["photo/p57_1.jpg",0.1316,0.0417,0.3071,0.3344],["photo/p57_2.jpg",0.3241,0.0417,0.4997,0.3344],["photo/p57_3.jpg",0.5167,0.0417,0.8684,0.3344],["photo/p57_4.jpg",0.1332,0.3556,0.5389,0.9395],["photo/p57_5.jpg",0.5559,0.3556,0.8668,0.9395]],"58":[["photo/p58_1.jpg",0.05,0.0679,0.4896,0.4749],["photo/p58_2.jpg",0.5066,0.0679,0.95,0.4749],["photo/p58_3.jpg",0.05,0.4961,0.4842,0.9134],["photo/p58_4.jpg",0.5012,0.4961,0.95,0.9134]],"59":[["photo/p59_1.jpg",0.035,0.2037,0.3615,0.4753],["photo/p59_2.jpg",0.3785,0.2037,0.705,0.4753],["photo/p59_3.jpg",0.035,0.4966,0.3803,0.7838],["photo/p59_4.jpg",0.3973,0.4966,0.705,0.7838]],"60":[["photo/p60_1.jpg",0.2223,0.0396,0.3876,0.3501],["photo/p60_2.jpg",0.4046,0.0396,0.7777,0.3501],["photo/p60_3.jpg",0.2256,0.3713,0.7744,0.9416]],"61":[["photo/p61_1.jpg",0.2496,0.0389,0.5092,0.4125],["photo/p61_2.jpg",0.5262,0.0389,0.7504,0.4125],["photo/p61_3.jpg",0.2534,0.4338,0.7466,0.9423]],"62":[["photo/p62_1.jpg",0.3135,0.0431,0.6215,0.5565],["photo/p62_2.jpg",0.6385,0.0431,0.9465,0.5565],["photo/p62_3.jpg",0.3135,0.5777,0.5335,0.9444],["photo/p62_4.jpg",0.5505,0.5777,0.9465,0.9444]],"63":[["photo/p63_1.jpg",0.1259,0.0419,0.3891,0.4806],["photo/p63_2.jpg",0.4061,0.0419,0.8741,0.4806],["photo/p63_3.jpg",0.1259,0.5018,0.3884,0.9393],["photo/p63_4.jpg",0.4054,0.5018,0.8741,0.9393]],"64":[["photo/p64_1.jpg",0.295,0.1207,0.7306,0.4831],["photo/p64_2.jpg",0.7476,0.1207,0.965,0.4831],["photo/p64_3.jpg",0.295,0.5044,0.7306,0.8668],["photo/p64_4.jpg",0.7476,0.5044,0.965,0.8668]],"65":[["photo/p65_1.jpg",0.05,0.0513,0.4915,0.4186],["photo/p65_2.jpg",0.5085,0.0513,0.95,0.4186],["photo/p65_3.jpg",0.05,0.4399,0.639,0.9299],["photo/p65_4.jpg",0.656,0.4399,0.95,0.9299]],"66":[["photo/p66_1.jpg",0.295,0.0704,0.6364,0.5897],["photo/p66_2.jpg",0.6534,0.0704,0.965,0.5897],["photo/p66_3.jpg",0.295,0.611,0.6215,0.9171],["photo/p66_4.jpg",0.6385,0.611,0.965,0.9171]],"67":[["photo/p67_1.jpg",0.1855,0.0406,0.8145,0.6302],["photo/p67_2.jpg",0.183,0.6514,0.4915,0.9407],["photo/p67_3.jpg",0.5085,0.6514,0.817,0.9407]],"68":[["photo/p68_1.jpg",0.295,0.1845,0.641,0.4723],["photo/p68_2.jpg",0.658,0.1845,0.965,0.4723],["photo/p68_3.jpg",0.295,0.4936,0.6094,0.803],["photo/p68_4.jpg",0.6264,0.4936,0.965,0.803]],"69":[["photo/p69_1.jpg",0.1983,0.0402,0.4067,0.4226],["photo/p69_2.jpg",0.4237,0.0402,0.8017,0.4226],["photo/p69_3.jpg",0.2012,0.4438,0.7988,0.9411]],"70":[["photo/p70_1.jpg",0.05,0.3204,0.2678,0.6608],["photo/p70_2.jpg",0.2848,0.3204,0.6939,0.6608],["photo/p70_3.jpg",0.7109,0.3204,0.95,0.6608]],"71":[["photo/p71_1.jpg",0.035,0.1756,0.3615,0.4473],["photo/p71_2.jpg",0.3785,0.1756,0.705,0.4473],["photo/p71_3.jpg",0.035,0.4685,0.2753,0.8119],["photo/p71_4.jpg",0.2923,0.4685,0.705,0.8119]],"72":[["photo/p72_1.jpg",0.05,0.2996,0.2792,0.6817],["photo/p72_2.jpg",0.2962,0.2996,0.7038,0.6817],["photo/p72_3.jpg",0.7208,0.2996,0.95,0.6817]],"73":[["photo/p73_1.jpg",0.1922,0.0388,0.5478,0.6316],["photo/p73_2.jpg",0.1922,0.6528,0.5478,0.9487]],"74":[["photo/p74_1.jpg",0.2646,0.0387,0.7354,0.48],["photo/p74_2.jpg",0.2646,0.5012,0.7354,0.9426]],"75":[["photo/p75_1.jpg",0.035,0.1323,0.2701,0.5241],["photo/p75_2.jpg",0.2871,0.1323,0.705,0.5241],["photo/p75_3.jpg",0.035,0.5454,0.3669,0.8552],["photo/p75_4.jpg",0.3839,0.5454,0.705,0.8552]],"76":[["photo/p76_1.jpg",0.05,0.1291,0.4915,0.4964],["photo/p76_2.jpg",0.5085,0.1291,0.95,0.4964],["photo/p76_3.jpg",0.05,0.5177,0.452,0.8522],["photo/p76_4.jpg",0.469,0.5177,0.95,0.8522]],"77":[["photo/p77_1.jpg",0.1842,0.0406,0.8158,0.5662],["photo/p77_2.jpg",0.1816,0.5874,0.3768,0.9407],["photo/p77_3.jpg",0.3938,0.5874,0.8184,0.9407]],"78":[["photo/p78_1.jpg",0.295,0.05,0.965,0.9375]]};   // page number -> [[file, x0, y0, x1, y1], ...] as fractions of the page (written by site_photos.py)
+  var ALL = [];      // every photo once, in page order: [page, file]
+  (function () {
+    var seen = {}, ks = Object.keys(PHOTOS).map(Number).sort(function (a, b) { return a - b; });
+    ks.forEach(function (p) { PHOTOS[p].forEach(function (r) { if (!seen[r[0]]) { seen[r[0]] = 1; ALL.push([p, r[0]]); } }); });
+  })();
+  var clickT = null, zoom = null, zPage = 0, zSrc = '', zoomFs = false;
   book.addEventListener('click', function (e) {
     if (clickT) { clearTimeout(clickT); clickT = null; return; }
     clickT = setTimeout(function () { clickT = null; stop(); go(n + 1); }, 260);
   });
-  function zoomShow(i) {
-    if (i < 0 || i >= faces.length || !faces[i]) return false;
-    var L = spreadLeft(i), a = zoom.children[0], b = zoom.children[1];
-    if (L >= 0) { zi = L; a.src = faces[L]; b.src = faces[L + 1]; b.style.display = ''; zoom.className = 'two'; }
-    else { zi = i; a.src = faces[i]; b.style.display = 'none'; b.removeAttribute('src'); zoom.className = ''; }
-    return true;
+  function zoomShow(page, src) { zPage = page; zSrc = src; zoom.firstChild.src = src; }
+  function zoomStep(d) {
+    var k = -1, i;
+    for (i = 0; i < ALL.length; i++) if (ALL[i][1] === zSrc) k = i;
+    if (k < 0) {                       // a whole page is showing: go to the nearest photo in that direction
+      if (d > 0) { for (i = 0; i < ALL.length; i++) if (ALL[i][0] > zPage) { k = i; break; } }
+      else { for (i = ALL.length - 1; i >= 0; i--) if (ALL[i][0] < zPage) { k = i; break; } }
+    } else k += d;
+    if (k >= 0 && k < ALL.length) zoomShow(ALL[k][0], ALL[k][1]);
   }
-  function zoomStep(d) { for (var i = zi + (d > 0 && spreadLeft(zi) >= 0 ? 2 : d); i >= 0 && i < faces.length; i += d) if (zoomShow(i)) return; }
   function zoomClose() {
     if (!zoom) return;
     var el = zoom; zoom = null; el.remove();
     var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
     if (zoomFs && fsEl) { var x = document.exitFullscreen || document.webkitExitFullscreen; if (x) x.call(document); }
   }
-  function zoomOpen(i) {
-    if (!faces[i]) return;
+  function zoomOpen(page, src) {
     stop();
     zoom = document.createElement('div'); zoom.id = 'zoom';
-    zoom.appendChild(document.createElement('img')); zoom.appendChild(document.createElement('img'));
-    var tip = document.createElement('span'); tip.textContent = 'Click or Esc to close  ·  ← → for the next page'; zoom.appendChild(tip);
-    document.body.appendChild(zoom); zoomShow(i);
+    zoom.appendChild(document.createElement('img'));
+    var tip = document.createElement('span'); tip.textContent = 'Click or Esc to close  ·  ← → for the next photo'; zoom.appendChild(tip);
+    document.body.appendChild(zoom); zoomShow(page, src);
     zoom.addEventListener('click', zoomClose);
     zoomFs = !(document.fullscreenElement || document.webkitFullscreenElement);
     if (zoomFs) { var r = zoom.requestFullscreen || zoom.webkitRequestFullscreen; if (r) { var p = r.call(zoom); if (p && p.catch) p.catch(function () {}); } }
   }
   book.addEventListener('dblclick', function (e) {
     if (clickT) { clearTimeout(clickT); clickT = null; }
-    var r = book.getBoundingClientRect();
-    var right = e.clientX > r.left + r.width / 2;
+    var r = book.getBoundingClientRect(), half = r.width / 2;
+    var right = e.clientX > r.left + half;
     var i = right ? n * 2 : n * 2 - 1;
-    if (!faces[i]) i = right ? n * 2 - 1 : n * 2;
-    zoomOpen(i);
+    if (!faces[i]) { i = right ? n * 2 - 1 : n * 2; right = !right; }
+    if (!faces[i]) return;
+    var page = i - 1, list = PHOTOS[page];          // faces[2] is page 1
+    var inner = i >= 2 && i <= PAGES + 1;
+    if (inner && !list) {                           // a blank page: use the photo on the facing page
+      var j = i % 2 ? i + 1 : i - 1;
+      if (j >= 2 && j <= PAGES + 1 && PHOTOS[j - 1]) { zoomOpen(j - 1, PHOTOS[j - 1][0][0]); return; }
+    }
+    if (!inner || !list) { zoomOpen(page, faces[i]); return; }   // a cover, or a spread that doesn't have a photo
+    var fx = (e.clientX - r.left - (right ? half : 0)) / half, fy = (e.clientY - r.top) / r.height;
+    var best = list[0], bd = 1e9;
+    list.forEach(function (q) {
+      var dx = Math.max(q[1] - fx, 0, fx - q[3]), dy = Math.max(q[2] - fy, 0, fy - q[4]), dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = q; }
+    });
+    zoomOpen(page, best[0]);
   });
   function zoomFsChange() { if (zoom && zoomFs && !(document.fullscreenElement || document.webkitFullscreenElement)) { zoomFs = false; zoomClose(); } }
   document.addEventListener('fullscreenchange', zoomFsChange);

@@ -137,8 +137,7 @@ body {
 #bar a#more { font: 500 15px/26px var(--ui); height: 26px; padding: 0 12px; margin-left: 22px; background: #1d2b3a; border-color: #1d2b3a; color: #fff; }
 #bar a#more:hover { background: #33506e; border-color: #33506e; }
 #zoom { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
-#zoom.two img { max-width: 50%; }
-#zoom img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+#zoom img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #zoom span { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font: 12px var(--ui); color: #ddd; background: rgba(0,0,0,.6); padding: 4px 12px; border-radius: 999px; letter-spacing: .04em; pointer-events: none; white-space: nowrap; }
 #bar .hint { font-size: 12px; color: var(--muted); white-space: nowrap; flex: none; margin-left: 10px; }
 @media (max-width: 1000px) { #bar .hint { display: none; } }
@@ -162,7 +161,7 @@ body {
   <button id="play" type="button" aria-pressed="false">Play</button>
   <button id="home" type="button">Cover</button>
   <button id="full" type="button">Full screen</button>
-  <span class="hint">Double-click a page to enlarge</span>
+  <span class="hint">Double-click a photo to enlarge</span>
   <a id="more" href="../">More books</a>
 </div>
 
@@ -298,50 +297,65 @@ body {
     go(n + 1);
   }
 
-  // A click turns the page after a short wait, so that a double-click can open the page full screen instead.
-  var SPREADS = [28, 34];   // left page numbers of the photos that cross the gutter (written by site_spreads.py)
-  var clickT = null, zoom = null, zi = -1, zoomFs = false;
-  function spreadLeft(i) {   // the left face of a two-page photo that face i belongs to, or -1
-    if (i % 2 && SPREADS.indexOf(i - 1) >= 0) return i;
-    if (!(i % 2) && SPREADS.indexOf(i - 2) >= 0) return i - 1;
-    return -1;
-  }
+  // A click turns the page after a short wait, so that a double-click can open the photo full screen instead.
+  var PHOTOS = {"1":[["photo/p01_1.jpg",0.0837,0.1566,0.9293,0.862]],"2":[["photo/p02_1.jpg",0.0779,0.0892,0.9235,0.9091]],"3":[["photo/p03_1.jpg",0.0837,0.1582,0.9293,0.8165]],"4":[["photo/p04_1.jpg",0.1429,0.1869,0.8485,0.8114]],"5":[["photo/p05_1.jpg",0.2727,0.1279,0.7273,0.8704]],"7":[["photo/p07_1.jpg",0.0981,0.1751,0.9019,0.8249]],"8":[["photo/p08_1.jpg",0.0779,0.1852,0.9235,0.8215]],"9":[["photo/p09_1.jpg",0.1371,0.1313,0.8629,0.8788]],"10":[["photo/p10_1.jpg",0.0924,0.0892,0.912,0.9091]],"11":[["photo/p11_1.jpg",0.2251,0.0303,0.8009,0.9596]],"12":[["photo/p12_1.jpg",0.1212,0.1566,0.8831,0.7778]],"13":[["photo/p13_1.jpg",0.0866,0.1515,0.9177,0.798]],"14":[["photo/p14_1.jpg",0.0779,0.1919,0.9235,0.8081]],"15":[["photo/p15_1.jpg",0.0779,0.1919,0.9235,0.8081]],"16":[["photo/p16_1.jpg",0.0779,0.1717,0.9235,0.83]],"17":[["photo/p17_1.jpg",0.0779,0.1465,0.9235,0.8519]],"18":[["photo/p18_1.jpg",0.0519,0.2138,0.9351,0.7391]],"19":[["photo/p19_1.jpg",0.1385,0.1734,0.8615,0.8266]],"20":[["photo/p20_1.jpg",0.0693,0.1481,0.9206,0.8586]],"21":[["photo/p21_1.jpg",0.0779,0.1296,0.9235,0.8704]],"22":[["photo/p22_1.jpg",0.0779,0.1768,0.9235,0.8232]],"23":[["photo/p23_1.jpg",0.0779,0.1195,0.9235,0.8704]],"24":[["photo/p24_1.jpg",0.0,0.1111,1.0,0.8889]],"25":[["photo/p25_1.jpg",0.1227,0.1481,0.8759,0.8519]],"26":[["photo/p26_1.jpg",0.2799,0.1145,0.7201,0.8838]],"27":[["photo/p27_1.jpg",0.2338,0.2458,0.8095,0.7189]],"28":[["photo/p28_1.jpg",0.1789,0.0303,1.0,0.9798]],"29":[["photo/p28_1.jpg",0.0,0.0303,0.5498,0.9798]],"30":[["photo/p30_1.jpg",0.0,0.2088,0.9697,0.7407]],"32":[["photo/p32_1.jpg",0.1746,0.1869,0.824,0.8114]],"33":[["photo/p33_1.jpg",0.0981,0.1481,0.9019,0.7879]],"34":[["photo/p34_1.jpg",0.5325,0.0623,1.0,0.9478]],"35":[["photo/p34_1.jpg",0.0,0.0623,1.0,0.9478]],"36":[["photo/p36_1.jpg",0.0779,0.1987,0.9235,0.7997]],"37":[["photo/p37_1.jpg",0.0981,0.1835,0.9019,0.8081]],"38":[["photo/p38_1.jpg",0.0981,0.1869,0.9019,0.8114]],"39":[["photo/p39_1.jpg",0.1544,0.2391,0.7763,0.7576]],"40":[["photo/p40_1.jpg",0.1515,0.2508,0.8658,0.8064]],"41":[["photo/p41_1.jpg",0.267,0.0892,0.7359,0.9091]],"42":[["photo/p42_1.jpg",0.0649,0.2205,0.8687,0.7795]],"43":[["photo/p43_1.jpg",0.0519,0.1785,0.9452,0.8822]],"44":[["photo/p44_1.jpg",0.0,0.1566,0.9582,0.8064]],"46":[["photo/p46_1.jpg",0.0981,0.1869,0.9019,0.8114]],"47":[["photo/p47_1.jpg",0.2915,0.1145,0.71,0.8855]],"48":[["photo/p48_1.jpg",0.5685,0.2458,0.9221,0.7525],["photo/p48_2.jpg",0.1241,0.3586,0.4502,0.601]],"49":[["photo/p49_1.jpg",0.1053,0.3148,0.3579,0.6094],["photo/p49_2.jpg",0.3737,0.3148,0.6263,0.6094],["photo/p49_3.jpg",0.6421,0.3148,0.8947,0.6094]],"50":[["photo/p50_1.jpg",0.0779,0.1684,0.9235,0.83]]};   // page number -> [[file, x0, y0, x1, y1], ...] as fractions of the page (written by site_photos.py)
+  var ALL = [];      // every photo once, in page order: [page, file]
+  (function () {
+    var seen = {}, ks = Object.keys(PHOTOS).map(Number).sort(function (a, b) { return a - b; });
+    ks.forEach(function (p) { PHOTOS[p].forEach(function (r) { if (!seen[r[0]]) { seen[r[0]] = 1; ALL.push([p, r[0]]); } }); });
+  })();
+  var clickT = null, zoom = null, zPage = 0, zSrc = '', zoomFs = false;
   book.addEventListener('click', function (e) {
     if (clickT) { clearTimeout(clickT); clickT = null; return; }
     clickT = setTimeout(function () { clickT = null; stop(); go(n + 1); }, 260);
   });
-  function zoomShow(i) {
-    if (i < 0 || i >= faces.length || !faces[i]) return false;
-    var L = spreadLeft(i), a = zoom.children[0], b = zoom.children[1];
-    if (L >= 0) { zi = L; a.src = faces[L]; b.src = faces[L + 1]; b.style.display = ''; zoom.className = 'two'; }
-    else { zi = i; a.src = faces[i]; b.style.display = 'none'; b.removeAttribute('src'); zoom.className = ''; }
-    return true;
+  function zoomShow(page, src) { zPage = page; zSrc = src; zoom.firstChild.src = src; }
+  function zoomStep(d) {
+    var k = -1, i;
+    for (i = 0; i < ALL.length; i++) if (ALL[i][1] === zSrc) k = i;
+    if (k < 0) {                       // a whole page is showing: go to the nearest photo in that direction
+      if (d > 0) { for (i = 0; i < ALL.length; i++) if (ALL[i][0] > zPage) { k = i; break; } }
+      else { for (i = ALL.length - 1; i >= 0; i--) if (ALL[i][0] < zPage) { k = i; break; } }
+    } else k += d;
+    if (k >= 0 && k < ALL.length) zoomShow(ALL[k][0], ALL[k][1]);
   }
-  function zoomStep(d) { for (var i = zi + (d > 0 && spreadLeft(zi) >= 0 ? 2 : d); i >= 0 && i < faces.length; i += d) if (zoomShow(i)) return; }
   function zoomClose() {
     if (!zoom) return;
     var el = zoom; zoom = null; el.remove();
     var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
     if (zoomFs && fsEl) { var x = document.exitFullscreen || document.webkitExitFullscreen; if (x) x.call(document); }
   }
-  function zoomOpen(i) {
-    if (!faces[i]) return;
+  function zoomOpen(page, src) {
     stop();
     zoom = document.createElement('div'); zoom.id = 'zoom';
-    zoom.appendChild(document.createElement('img')); zoom.appendChild(document.createElement('img'));
-    var tip = document.createElement('span'); tip.textContent = 'Click or Esc to close  ·  ← → for the next page'; zoom.appendChild(tip);
-    document.body.appendChild(zoom); zoomShow(i);
+    zoom.appendChild(document.createElement('img'));
+    var tip = document.createElement('span'); tip.textContent = 'Click or Esc to close  ·  ← → for the next photo'; zoom.appendChild(tip);
+    document.body.appendChild(zoom); zoomShow(page, src);
     zoom.addEventListener('click', zoomClose);
     zoomFs = !(document.fullscreenElement || document.webkitFullscreenElement);
     if (zoomFs) { var r = zoom.requestFullscreen || zoom.webkitRequestFullscreen; if (r) { var p = r.call(zoom); if (p && p.catch) p.catch(function () {}); } }
   }
   book.addEventListener('dblclick', function (e) {
     if (clickT) { clearTimeout(clickT); clickT = null; }
-    var r = book.getBoundingClientRect();
-    var right = e.clientX > r.left + r.width / 2;
+    var r = book.getBoundingClientRect(), half = r.width / 2;
+    var right = e.clientX > r.left + half;
     var i = right ? n * 2 : n * 2 - 1;
-    if (!faces[i]) i = right ? n * 2 - 1 : n * 2;
-    zoomOpen(i);
+    if (!faces[i]) { i = right ? n * 2 - 1 : n * 2; right = !right; }
+    if (!faces[i]) return;
+    var page = i - 1, list = PHOTOS[page];          // faces[2] is page 1
+    var inner = i >= 2 && i <= PAGES + 1;
+    if (inner && !list) {                           // a blank page: use the photo on the facing page
+      var j = i % 2 ? i + 1 : i - 1;
+      if (j >= 2 && j <= PAGES + 1 && PHOTOS[j - 1]) { zoomOpen(j - 1, PHOTOS[j - 1][0][0]); return; }
+    }
+    if (!inner || !list) { zoomOpen(page, faces[i]); return; }   // a cover, or a spread that doesn't have a photo
+    var fx = (e.clientX - r.left - (right ? half : 0)) / half, fy = (e.clientY - r.top) / r.height;
+    var best = list[0], bd = 1e9;
+    list.forEach(function (q) {
+      var dx = Math.max(q[1] - fx, 0, fx - q[3]), dy = Math.max(q[2] - fy, 0, fy - q[4]), dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = q; }
+    });
+    zoomOpen(page, best[0]);
   });
   function zoomFsChange() { if (zoom && zoomFs && !(document.fullscreenElement || document.webkitFullscreenElement)) { zoomFs = false; zoomClose(); } }
   document.addEventListener('fullscreenchange', zoomFsChange);
