@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<meta charset="utf-8">
+<title>It&#x27;s a Chelsea Morning</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500&display=swap">
+<style>
+/* Layout: one screen. A quiet title line, the book centered on a sea-mist ground, one control row below. */
+:root {
+  --bg: #e4e9eb;
+  --bg-2: #d3dbde;
+  --fg: #1e2a30;
+  --muted: #5b6a72;
+  --accent: #b3262e;
+  --paper: #fdfdfb;
+  --board: #f1f1ee;
+  --ctl: #ffffff;
+  --ctl-line: #c3ccd0;
+  --shadow: rgba(20, 32, 40, .34);
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --flip: 1.5s;
+  --ui: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a1e; --bg-2: #0d1215; --fg: #e9eef0; --muted: #93a2aa; --accent: #e5656b;
+    --paper: #fdfdfb; --board: #e9e9e5; --ctl: #1f282e; --ctl-line: #36434b; --shadow: rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a1e; --bg-2: #0d1215; --fg: #e9eef0; --muted: #93a2aa; --accent: #e5656b;
+  --paper: #fdfdfb; --board: #e9e9e5; --ctl: #1f282e; --ctl-line: #36434b; --shadow: rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  background: radial-gradient(120% 90% at 50% 40%, var(--bg) 0%, var(--bg-2) 100%) var(--bg);
+  color: var(--fg);
+  font-family: var(--ui);
+  display: flex; flex-direction: column; gap: 2px;
+  padding-block: 8px 4px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+}
+
+
+/* Stage and book */
+#stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+#book {
+  position: relative; width: calc(var(--w) * 2); height: var(--h);
+  perspective: calc(var(--w) * 5); perspective-origin: 50% 50%;
+  transition: transform var(--flip) cubic-bezier(.3, .1, .2, 1);
+  cursor: pointer;
+}
+#book.at-start { transform: translateX(calc(var(--w) / -2)); }
+#book.at-end { transform: translateX(calc(var(--w) / 2)); }
+
+.ground { position: absolute; top: 0; width: var(--w); height: var(--h); box-shadow: 0 18px 40px -8px var(--shadow), 0 2px 6px var(--shadow); transition: opacity .5s; border-radius: 3px; }
+.ground.l { left: 0; } .ground.r { left: 50%; }
+#book.at-start .ground.l, #book.at-end .ground.r { opacity: 0; }
+
+/* Edges of the page block, seen on each side of an open book */
+.stack { position: absolute; top: 1px; height: calc(var(--h) - 2px); background: repeating-linear-gradient(90deg, #f4f4f1 0 1px, #cfd2d0 1px 2px); transition: width var(--flip), opacity .4s; }
+.stack.l { right: 100%; } .stack.r { left: 100%; }
+#book.at-start .stack, #book.at-end .stack { opacity: 0; }
+
+.leaf {
+  position: absolute; top: 0; left: 50%; width: var(--w); height: var(--h);
+  transform-origin: 0 50%; transform-style: preserve-3d;
+  will-change: transform;
+}
+.leaf.cover { top: -5px; height: calc(var(--h) + 10px); width: calc(var(--w) + 5px); }
+
+.face {
+  position: absolute; inset: 0; background: var(--paper); overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.face.b { transform: rotateY(180deg); }
+.face img { display: block; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; pointer-events: none; }
+.cover .face { background: var(--paper); border-radius: 0 4px 4px 0; }
+/* A blank face gets much lighter shading, so it doesn't turn into a grey slab during a turn. */
+.face.blank::after { opacity: calc(var(--shade, 0) * 0.3); }
+.cover .face.b { border-radius: 4px 0 0 4px; }
+
+/* Soft shadow in the gutter */
+.face::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.face.f::before { background: linear-gradient(90deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.05) 2.5%, rgba(0,0,0,0) 8%); }
+.face.b::before { background: linear-gradient(270deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.05) 2.5%, rgba(0,0,0,0) 8%); }
+/* Shading that passes over a page while it turns */
+/* The shading follows the angle of the page. The script sets --shade on every frame. */
+.face::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--shade, 0); z-index: 2; }
+.face.f::after { background: linear-gradient(90deg, rgba(0,0,0,.05), rgba(0,0,0,.5)); }
+.face.b::after { background: linear-gradient(270deg, rgba(0,0,0,.05), rgba(0,0,0,.5)); }
+
+/* Controls */
+#bar { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; opacity: .3; transition: opacity .25s; }
+#bar:hover, #bar:focus-within { opacity: 1; }
+@media (hover: none) { #bar { opacity: .6; } }
+.ttl { font-family: var(--display); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 6px; white-space: nowrap; }
+#bar button {
+  font: 500 11px/1 var(--ui); color: var(--fg); background: var(--ctl);
+  border: 1px solid var(--ctl-line); border-radius: 999px; height: 22px; min-width: 22px; padding: 0 8px; cursor: pointer;
+}
+#bar button:hover { border-color: var(--muted); }
+#bar button:disabled { opacity: .35; cursor: default; }
+#bar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+#bar button:focus-visible, #scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#scrub { flex: 1 1 120px; max-width: 300px; min-width: 0; height: 12px; accent-color: var(--accent); }
+#where { font-size: 11px; color: var(--muted); min-width: 76px; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+</style>
+
+
+<div id="stage">
+  <div id="book" class="at-start" aria-label="Photo book. Click to turn to the next page.">
+    <div class="ground l"></div><div class="ground r"></div>
+    <div class="stack l"></div><div class="stack r"></div>
+  </div>
+</div>
+
+<div id="bar">
+  <span class="ttl">It&#x27;s a Chelsea Morning · Fall 2026</span>
+  <button id="prev" type="button" aria-label="Previous page">←</button>
+  <input id="scrub" type="range" min="0" max="28" value="0" step="1" aria-label="Go to a page">
+  <button id="next" type="button" aria-label="Next page">→</button>
+  <span id="where">Cover</span>
+  <button id="play" type="button" aria-pressed="false">Play</button>
+  <button id="home" type="button">Cover</button>
+  <button id="full" type="button">Full screen</button>
+</div>
+
+<script>
+(function () {
+  var PAGES = 78, RATIO = 909 / 783, PAD = 2;
+  // Each leaf is one sheet of paper with a front face and a back face.
+  var faces = ['img/front.jpg', null];
+  for (var p = 1; p <= PAGES; p++) faces.push('img/p' + ('000' + p).slice(-PAD) + '.jpg');
+  if (PAGES % 2) faces.push(null);   // an odd page count gets one blank page at the end
+  faces.push(null, 'img/back.jpg');
+  var N = faces.length / 2;            // 28 leaves
+  var n = 0;                           // number of leaves that are turned to the left
+  var book = document.getElementById('book'), stage = document.getElementById('stage');
+  var scrub = document.getElementById('scrub'), where = document.getElementById('where');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  var play = document.getElementById('play'), full = document.getElementById('full');
+  var stackL = book.querySelector('.stack.l'), stackR = book.querySelector('.stack.r');
+  var leaves = [], timer = null, flipMs = 1500;
+  var home = document.getElementById('home');
+  scrub.max = N;
+
+  for (var i = 0; i < N; i++) {
+    var leaf = document.createElement('div');
+    leaf.className = 'leaf' + (i === 0 || i === N - 1 ? ' cover' : '');
+    ['f', 'b'].forEach(function (side, k) {
+      var face = document.createElement('div');
+      face.className = 'face ' + side;
+      var src = faces[i * 2 + k];
+      if (!src) face.className += ' blank';
+      if (src) { var img = document.createElement('img'); img.alt = ''; img.dataset.src = src; face.appendChild(img); }
+      leaf.appendChild(face);
+    });
+    leaf.style.zIndex = N - i;
+    book.appendChild(leaf);
+    leaves.push(leaf);
+    leaf._flipped = false;
+  }
+
+  leaves.forEach(function (leaf, i) { place(i, 0); });
+
+  function load(i) {
+    if (i < 0 || i >= N) return;
+    leaves[i].querySelectorAll('img[data-src]').forEach(function (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+  }
+  function loadNear() { for (var d = -3; d <= 3; d++) load(n + d); }
+  // The rest of the pages are loaded in the background, a few at a time.
+  var bg = 0;
+  function loadRest() { if (bg >= N) return; load(bg++); setTimeout(loadRest, 120); }
+
+  function label() {
+    if (n === 0) return 'Cover';
+    if (n === N) return 'Back cover';
+    var l = 2 * n - 2, r = 2 * n - 1;
+    var hasL = l >= 1 && l <= PAGES, hasR = r >= 1 && r <= PAGES;
+    if (hasL && hasR) return 'Pages ' + l + '–' + r;
+    if (hasL) return 'Page ' + l;
+    if (hasR) return 'Page ' + r;
+    return '';
+  }
+  // Each leaf has its own depth, so two leaves are never in the same plane.
+  // a is the angle of the leaf: 0 when it lies on the right, 180 when it lies on the left.
+  function place(i, a) {
+    var leaf = leaves[i], t = a / 180;
+    var z = (-i * 0.5) * (1 - t) + (-(N - 1 - i) * 0.5) * t;
+    leaf.style.transform = 'translateZ(' + z.toFixed(2) + 'px) rotateY(' + (-a).toFixed(2) + 'deg)';
+    leaf.style.setProperty('--shade', (Math.sin(a * Math.PI / 180) * 0.4).toFixed(3));
+    leaf._a = a;
+  }
+  function settle(i) { leaves[i].style.zIndex = leaves[i]._flipped ? i + 1 : N - i; }
+  // Only the leaves around the open spread are drawn. The two covers are always drawn.
+  function show() {
+    leaves.forEach(function (leaf, i) {
+      var on = i === 0 || i === N - 1 || (i >= n - 2 && i <= n + 1);
+      leaf.style.display = on ? '' : 'none';
+    });
+  }
+  function chrome() {
+    book.classList.toggle('at-start', n === 0);
+    book.classList.toggle('at-end', n === N);
+    scrub.value = n; where.textContent = label();
+    prev.disabled = n === 0; next.disabled = n === N; home.disabled = n === 0;
+    stackL.style.width = Math.max(0, n - 1) * 0.3 + 'px';
+    stackR.style.width = Math.max(0, N - 1 - n) * 0.3 + 'px';
+    loadNear();
+    show();
+  }
+  function turn(i, flipped) {
+    var leaf = leaves[i];
+    cancelAnimationFrame(leaf._raf);
+    leaf._flipped = flipped;
+    leaf.style.zIndex = N + 5;
+    var from = leaf._a, to = flipped ? 180 : 0;
+    var dur = Math.max(120, flipMs * Math.abs(to - from) / 180), t0 = null;
+    function step(now) {
+      if (t0 === null) t0 = now;
+      var p = Math.min(1, (now - t0) / dur);
+      var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      place(i, from + (to - from) * e);
+      if (p < 1) leaf._raf = requestAnimationFrame(step); else settle(i);
+    }
+    leaf._raf = requestAnimationFrame(step);
+  }
+  function snap(target) {            // jump with no animation
+    leaves.forEach(function (leaf, i) {
+      cancelAnimationFrame(leaf._raf);
+      leaf._flipped = i < target;
+      place(i, leaf._flipped ? 180 : 0); settle(i);
+    });
+    n = target; show();
+  }
+  function go(target) {
+    target = Math.max(0, Math.min(N, target));
+    if (target === n) return;
+    if (target > n) { if (target - n > 1) snap(target - 1); turn(n, true); n = n + 1; }
+    else { if (n - target > 1) snap(target + 1); turn(n - 1, false); n = n - 1; }
+    chrome();
+  }
+
+  function fit() {
+    var w = Math.min(stage.clientWidth / 2, stage.clientHeight * RATIO) * 0.985;
+    book.style.setProperty('--w', Math.floor(w) + 'px');
+    book.style.setProperty('--h', Math.floor(w / RATIO) + 'px');
+  }
+  window.addEventListener('resize', fit);
+
+  function stop() { clearInterval(timer); timer = null; play.setAttribute('aria-pressed', 'false'); play.textContent = 'Play'; }
+  function start() {
+    if (n === N) { snap(0); chrome(); }
+    play.setAttribute('aria-pressed', 'true'); play.textContent = 'Pause';
+    timer = setInterval(function () { if (n >= N) stop(); else go(n + 1); }, flipMs + 2200);
+    go(n + 1);
+  }
+
+  book.addEventListener('click', function (e) {
+    stop();
+    go(n + 1);
+  });
+  home.addEventListener('click', function () { stop(); go(0); });
+  prev.addEventListener('click', function () { stop(); go(n - 1); });
+  next.addEventListener('click', function () { stop(); go(n + 1); });
+  scrub.addEventListener('input', function () { stop(); go(+scrub.value); });
+  play.addEventListener('click', function () { if (timer) stop(); else start(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target === scrub) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { stop(); go(n + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { stop(); go(n - 1); }
+    else if (e.key === 'Home') { stop(); go(0); }
+    else if (e.key === 'End') { stop(); go(N); }
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (timer) stop(); else start(); }
+  });
+  var x0 = null;
+  stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) { stop(); go(dx < 0 ? n + 1 : n - 1); e.preventDefault(); }
+  });
+
+  var root = document.documentElement;
+  var reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!reqFs) full.hidden = true;
+  full.addEventListener('click', function () {
+    var el = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (el) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { var p = reqFs.call(root); if (p && p.catch) p.catch(function () {}); }
+    } catch (err) {}
+  });
+
+  function fsLabel() {
+    var on = document.fullscreenElement || document.webkitFullscreenElement;
+    full.textContent = on ? 'Exit full screen (Esc)' : 'Full screen';
+    fit();
+  }
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
+
+  fit(); chrome();
+  window.addEventListener('load', function () { fit(); setTimeout(loadRest, 600); });
+})();
+</script>
+</body>
+</html>
