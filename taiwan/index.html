@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Site: opens without the browser's bars when it is added to the Home Screen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lesh Photos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>html,body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -139,7 +146,7 @@ body {
 #zoom { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 #zoom button { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font: 22px/44px var(--ui); padding: 0; cursor: pointer; opacity: .8; }
 #zoom button:hover { opacity: 1; }
-#zoom .zx { top: 12px; right: 12px; font-size: 28px; }
+#zoom .zx { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); font-size: 28px; }
 #zoom .zp { left: 12px; top: 50%; margin-top: -22px; }
 #zoom .zn { right: 12px; top: 50%; margin-top: -22px; }
 #zoom img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -334,7 +341,7 @@ body {
     stop();
     zoom = document.createElement('div'); zoom.id = 'zoom';
     zoom.appendChild(document.createElement('img'));
-    var tip = document.createElement('span'); tip.textContent = 'Tap or click for the next photo  ·  × or Esc to close'; zoom.appendChild(tip);
+    var tip = document.createElement('span'); tip.textContent = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'Tap for the next photo  ·  × to close' : 'Click for the next photo  ·  × or Esc to close'; zoom.appendChild(tip);
     document.body.appendChild(zoom); zoomShow(page, src);
     var mk = function (cls, txt, label, fn) {
       var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.setAttribute('aria-label', label);
