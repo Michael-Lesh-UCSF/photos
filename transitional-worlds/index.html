@@ -137,6 +137,7 @@ body {
 #bar a#more { font: 500 15px/26px var(--ui); height: 26px; padding: 0 12px; margin-left: 22px; background: #1d2b3a; border-color: #1d2b3a; color: #fff; }
 #bar a#more:hover { background: #33506e; border-color: #33506e; }
 #zoom { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+#zoom.two img { max-width: 50%; }
 #zoom img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
 #zoom span { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font: 12px var(--ui); color: #ddd; background: rgba(0,0,0,.6); padding: 4px 12px; border-radius: 999px; letter-spacing: .04em; pointer-events: none; white-space: nowrap; }
 #bar .hint { font-size: 12px; color: var(--muted); white-space: nowrap; flex: none; margin-left: 10px; }
@@ -298,16 +299,25 @@ body {
   }
 
   // A click turns the page after a short wait, so that a double-click can open the page full screen instead.
+  var SPREADS = [12, 32, 36, 46, 56, 60, 72, 76, 86, 100, 114, 124, 140, 150, 162];   // left page numbers of the photos that cross the gutter (written by site_spreads.py)
   var clickT = null, zoom = null, zi = -1, zoomFs = false;
+  function spreadLeft(i) {   // the left face of a two-page photo that face i belongs to, or -1
+    if (i % 2 && SPREADS.indexOf(i - 1) >= 0) return i;
+    if (!(i % 2) && SPREADS.indexOf(i - 2) >= 0) return i - 1;
+    return -1;
+  }
   book.addEventListener('click', function (e) {
     if (clickT) { clearTimeout(clickT); clickT = null; return; }
     clickT = setTimeout(function () { clickT = null; stop(); go(n + 1); }, 260);
   });
   function zoomShow(i) {
     if (i < 0 || i >= faces.length || !faces[i]) return false;
-    zi = i; zoom.firstChild.src = faces[i]; return true;
+    var L = spreadLeft(i), a = zoom.children[0], b = zoom.children[1];
+    if (L >= 0) { zi = L; a.src = faces[L]; b.src = faces[L + 1]; b.style.display = ''; zoom.className = 'two'; }
+    else { zi = i; a.src = faces[i]; b.style.display = 'none'; b.removeAttribute('src'); zoom.className = ''; }
+    return true;
   }
-  function zoomStep(d) { for (var i = zi + d; i >= 0 && i < faces.length; i += d) if (zoomShow(i)) return; }
+  function zoomStep(d) { for (var i = zi + (d > 0 && spreadLeft(zi) >= 0 ? 2 : d); i >= 0 && i < faces.length; i += d) if (zoomShow(i)) return; }
   function zoomClose() {
     if (!zoom) return;
     var el = zoom; zoom = null; el.remove();
@@ -318,7 +328,7 @@ body {
     if (!faces[i]) return;
     stop();
     zoom = document.createElement('div'); zoom.id = 'zoom';
-    zoom.appendChild(document.createElement('img'));
+    zoom.appendChild(document.createElement('img')); zoom.appendChild(document.createElement('img'));
     var tip = document.createElement('span'); tip.textContent = 'Click or Esc to close  ·  ← → for the next page'; zoom.appendChild(tip);
     document.body.appendChild(zoom); zoomShow(i);
     zoom.addEventListener('click', zoomClose);
