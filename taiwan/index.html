@@ -10,6 +10,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<!-- Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LQEXRE2P4K"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-LQEXRE2P4K');
+// track() never throws, so the page works when the Analytics script is blocked.
+function track(name, params) { try { gtag('event', name, params || {}); } catch (e) {} }
+var FROM = ''; try { FROM = (new URLSearchParams(location.search).get('from') || '').slice(0, 40); } catch (e) {}
+// The links between the home page and the books keep the ?from= value.
+document.addEventListener('DOMContentLoaded', function () {
+  if (!FROM) return;
+  [].forEach.call(document.querySelectorAll('a.book, a#more'), function (a) { a.href = a.getAttribute('href') + '?from=' + encodeURIComponent(FROM); });
+});
+</script>
+<!-- /Analytics -->
 <style>html,body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -337,7 +354,7 @@ body {
       if (d > 0) { for (i = 0; i < ALL.length; i++) if (ALL[i][0] > zPage) { k = i; break; } }
       else { for (i = ALL.length - 1; i >= 0; i--) if (ALL[i][0] < zPage) { k = i; break; } }
     } else k += d;
-    if (k >= 0 && k < ALL.length) zoomShow(ALL[k][0], ALL[k][1]);
+    if (k >= 0 && k < ALL.length && ALL[k][1] !== zSrc) { zoomShow(ALL[k][0], ALL[k][1]); track('photo_next', { book: BOOK, photo: ALL[k][1].split('/').pop() }); }
   }
   function zoomClose() {
     if (!zoom) return;
@@ -351,6 +368,7 @@ body {
     zoom.appendChild(document.createElement('img'));
     var tip = document.createElement('span'); tip.textContent = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'Tap for the next photo  ·  × to close' : 'Click for the next photo  ·  × or Esc to close'; zoom.appendChild(tip);
     document.body.appendChild(zoom); zoomShow(page, src);
+    track('photo_open', { book: BOOK, photo: src.split('/').pop() });
     var mk = function (cls, txt, label, fn) {
       var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.setAttribute('aria-label', label);
       b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); zoom.appendChild(b);
@@ -414,6 +432,20 @@ body {
       for (i = 0; i < ALL.length; i++) if (ALL[i][0] >= p0) { k = i; break; }
       zoomOpen(ALL[k][0], ALL[k][1]);
     });
+  })();
+  // Analytics events. BOOK is the book's folder name.
+  var BOOK = location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop();
+  (function () {
+    var o = { book: BOOK }; if (FROM) o.from = FROM;
+    track('book_open', o);
+    var far = 0, marks = [25, 50, 75, 100];
+    new MutationObserver(function () {            // the page label changes at every page turn
+      if (n <= far) return;
+      far = n;
+      track('page_turn', { book: BOOK, page: Math.min(PAGES, n * 2 - 2), pages_total: PAGES });
+      var pct = Math.min(PAGES, n * 2 - 1) / PAGES * 100;
+      while (marks.length && pct >= marks[0]) track('book_progress', { book: BOOK, percent: marks.shift() });
+    }).observe(where, { childList: true, characterData: true, subtree: true });
   })();
   home.addEventListener('click', function () { stop(); go(0); });
   prev.addEventListener('click', function () { stop(); go(n - 1); });

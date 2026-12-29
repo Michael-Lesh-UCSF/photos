@@ -10,6 +10,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<!-- Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LQEXRE2P4K"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-LQEXRE2P4K');
+// track() never throws, so the page works when the Analytics script is blocked.
+function track(name, params) { try { gtag('event', name, params || {}); } catch (e) {} }
+var FROM = ''; try { FROM = (new URLSearchParams(location.search).get('from') || '').slice(0, 40); } catch (e) {}
+// The links between the home page and the books keep the ?from= value.
+document.addEventListener('DOMContentLoaded', function () {
+  if (!FROM) return;
+  [].forEach.call(document.querySelectorAll('a.book, a#more'), function (a) { a.href = a.getAttribute('href') + '?from=' + encodeURIComponent(FROM); });
+});
+</script>
+<!-- /Analytics -->
 <meta name="robots" content="noindex">
 <title>Michael D. Lesh, MD - Photographs 1985 to 2026</title>
 <style>
