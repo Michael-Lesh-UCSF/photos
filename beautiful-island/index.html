@@ -151,11 +151,20 @@ body {
 #zoom .zn { right: 12px; top: 50%; margin-top: -22px; }
 #zoom img { width: 100%; height: 100%; object-fit: contain; display: block; }
 #zoom span { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font: 12px var(--ui); color: #ddd; background: rgba(0,0,0,.6); padding: 4px 12px; border-radius: 999px; letter-spacing: .04em; pointer-events: none; white-space: nowrap; }
-#bar .hint { font-size: 12px; color: var(--muted); white-space: nowrap; flex: none; margin-left: 10px; }
-@media (max-width: 1000px) { #bar .hint { display: none; } }
+/* The enlarge prompt at the top of the page */
+#top { flex: none; display: flex; justify-content: center; padding: 8px 0 6px; }
+#enl { display: inline-flex; align-items: center; gap: 9px; font: 500 16px/1 var(--ui); letter-spacing: .01em; color: #fff; background: #1d2b3a; border: 1px solid #1d2b3a; border-radius: 999px; padding: 9px 18px; cursor: pointer; white-space: nowrap; }
+#enl:hover { background: #33506e; border-color: #33506e; }
+#enl svg { width: 17px; height: 17px; flex: none; }
+@media (max-width: 600px), (max-height: 500px) { #top { padding: 4px 0 3px; } #enl { font-size: 13px; padding: 6px 13px; gap: 7px; } #enl svg { width: 14px; height: 14px; } }
+@media (prefers-color-scheme: dark) { #enl { background: #e9eef0; border-color: #e9eef0; color: #141a1e; } #enl:hover { background: #fff; border-color: #fff; } }
 @media (prefers-color-scheme: dark) { #bar a#more { background: #e9eef0; border-color: #e9eef0; color: #141a1e; } #bar a#more:hover { background: #fff; border-color: #fff; } }
 </style>
 
+
+<div id="top">
+  <button id="enl" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg><span>Double-click any photo to see it full screen</span></button>
+</div>
 
 <div id="stage">
   <div id="book" class="at-start" aria-label="Photo book. Click to turn to the next page.">
@@ -173,7 +182,6 @@ body {
   <button id="play" type="button" aria-pressed="false">Play</button>
   <button id="home" type="button">Cover</button>
   <button id="full" type="button">Full screen</button>
-  <span class="hint">Double-click a photo to enlarge</span>
   <a id="more" href="../">More books</a>
 </div>
 
@@ -395,6 +403,18 @@ body {
     else if (e.key === 'ArrowRight') zoomStep(1);
     else if (e.key === 'ArrowLeft') zoomStep(-1);
   }, true);
+  // The prompt at the top is also a button: it opens the first photo of the pages that are showing.
+  (function () {
+    var enl = document.getElementById('enl');
+    if (!enl) return;
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) enl.lastChild.textContent = 'Double-tap any photo to see it full screen';
+    enl.addEventListener('click', function () {
+      if (!ALL.length) return;
+      var p0 = Math.max(1, n * 2 - 2), k = ALL.length - 1, i;
+      for (i = 0; i < ALL.length; i++) if (ALL[i][0] >= p0) { k = i; break; }
+      zoomOpen(ALL[k][0], ALL[k][1]);
+    });
+  })();
   home.addEventListener('click', function () { stop(); go(0); });
   prev.addEventListener('click', function () { stop(); go(n - 1); });
   next.addEventListener('click', function () { stop(); go(n + 1); });
